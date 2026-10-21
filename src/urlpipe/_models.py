@@ -202,6 +202,15 @@ class ScrapeResult(TypedDict):
     operations: Dict[str, ScrapeOperationResult]
 
 
+class NextPlan(TypedDict):
+    """The plan above yours, offered on a ``quota_exceeded`` or ``concurrency_limit`` refusal."""
+
+    name: str
+    monthly_price_cents: int
+    monthly_credits: int
+    max_concurrent_requests: int
+
+
 @dataclass(frozen=True)
 class Quota:
     """Credit figures from the ``X-Quota-*`` headers.
@@ -293,6 +302,7 @@ class Response(Generic[T]):
 
 __all__ = [
     "ConsoleEntry",
+    "NextPlan",
     "Operation",
     "PageMeta",
     "Pdf",

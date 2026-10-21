@@ -213,8 +213,8 @@ Every error is a `urlpipe.UrlpipeError`, with `status`, `code`, `message`, `body
 | `EmailUnverifiedError` | 403: confirm the email address on the account |
 | `InvalidRequestError` | 422: a parameter was refused (`invalid_url`, `invalid_options`, …); nothing ran |
 | `AnalysisFailedError` | 422: the page could not be analysed; `message` says why |
-| `QuotaExceededError` | 429: the Free plan's credits are spent (`limit`, `used`, `needed`, `resets_at`) |
-| `ConcurrencyLimitError` | 429: too many of your requests running (`limit`, `running`) |
+| `QuotaExceededError` | 429: the Free plan's credits are spent (`limit`, `used`, `needed`, `resets_at`, `next_plan`, `upgrade_url`) |
+| `ConcurrencyLimitError` | 429: too many of your requests running (`limit`, `running`, `next_plan`, `upgrade_url`) |
 | `RateLimitedError` | 429: sending too fast (`retry_after`) |
 | `NotFoundError` | 404: no result for this token |
 | `StaleResultError` | 410: the result is past the 30-day window |

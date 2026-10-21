@@ -346,6 +346,15 @@ def _scrape_failure_message(body: Mapping[str, Any]) -> str:
     return f"Every operation failed: {detail}" if detail else "Every operation failed"
 
 
+def _upgrade_offer(data: Mapping[str, Any]) -> Dict[str, Any]:
+    next_plan = data.get("next_plan")
+    upgrade_url = data.get("upgrade_url")
+    return {
+        "next_plan": next_plan if isinstance(next_plan, dict) else None,
+        "upgrade_url": upgrade_url if isinstance(upgrade_url, str) else None,
+    }
+
+
 def error_from_response(resp: httpx.Response) -> errors.UrlpipeError:
     status = resp.status_code
     body = _parse_body(resp)
@@ -367,9 +376,11 @@ def error_from_response(resp: httpx.Response) -> errors.UrlpipeError:
     elif status == 429 and error_str == "quota_exceeded":
         cls = errors.QuotaExceededError
         fields = {k: data.get(k) for k in ("limit", "used", "needed", "resets_at")}
+        fields.update(_upgrade_offer(data))
     elif status == 429 and error_str == "concurrency_limit":
         cls = errors.ConcurrencyLimitError
         fields = {"limit": data.get("limit"), "running": data.get("running")}
+        fields.update(_upgrade_offer(data))
     elif status == 429 and error_str == "rate_limited":
         cls = errors.RateLimitedError
         fields = {"retry_after": _retry_after(resp, body)}

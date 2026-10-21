@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
+from ._models import NextPlan
+
 
 class UrlpipeError(Exception):
     """Base class for every URLpipe error.
@@ -92,7 +94,11 @@ class StaleResultError(UrlpipeError):
 
 
 class QuotaExceededError(UrlpipeError):
-    """429 ``quota_exceeded``: the Free plan's monthly credits are spent."""
+    """429 ``quota_exceeded``: the Free plan's monthly credits are spent.
+
+    ``next_plan`` is the plan with more credits and ``upgrade_url`` where to
+    choose it; both are ``None`` when the API offers none.
+    """
 
     default_message = "This month's credits are spent."
 
@@ -104,6 +110,8 @@ class QuotaExceededError(UrlpipeError):
         used: Optional[int] = None,
         needed: Optional[int] = None,
         resets_at: Optional[str] = None,
+        next_plan: Optional[NextPlan] = None,
+        upgrade_url: Optional[str] = None,
         **kwargs: Any,
     ) -> None:
         super().__init__(message, **kwargs)
@@ -111,10 +119,16 @@ class QuotaExceededError(UrlpipeError):
         self.used = used
         self.needed = needed
         self.resets_at = resets_at
+        self.next_plan = next_plan
+        self.upgrade_url = upgrade_url
 
 
 class ConcurrencyLimitError(UrlpipeError):
-    """429 ``concurrency_limit``: too many of your requests are already running."""
+    """429 ``concurrency_limit``: too many of your requests are already running.
+
+    ``next_plan`` is the plan with more concurrent requests and ``upgrade_url``
+    where to choose it; both are ``None`` when the API offers none.
+    """
 
     default_message = "Too many of your requests are already running."
 
@@ -124,11 +138,15 @@ class ConcurrencyLimitError(UrlpipeError):
         *,
         limit: Optional[int] = None,
         running: Optional[int] = None,
+        next_plan: Optional[NextPlan] = None,
+        upgrade_url: Optional[str] = None,
         **kwargs: Any,
     ) -> None:
         super().__init__(message, **kwargs)
         self.limit = limit
         self.running = running
+        self.next_plan = next_plan
+        self.upgrade_url = upgrade_url
 
 
 class RateLimitedError(UrlpipeError):

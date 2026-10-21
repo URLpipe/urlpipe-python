@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- `QuotaExceededError` and `ConcurrencyLimitError` carry `next_plan` and `upgrade_url`: the plan with more credits or concurrent requests (a `NextPlan` with `name`, `monthly_price_cents`, `monthly_credits` and `max_concurrent_requests`) and where to choose it. Both are `None` when the API offers no upgrade.
+
 ## 0.3.0
 
 - `pdf` returns the whole rendered page as a PDF (`POST /pdf`), decoded to bytes: a `Pdf` with `data`, `mime_type`, `result_url` and `save`. `pdf_options` choose the paper, orientation, margins, scale, backgrounds, the print or screen stylesheet and `single_page`.

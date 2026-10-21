@@ -116,6 +116,9 @@ def test_429_quota_exceeded(make_client: Any, server: StubServer) -> None:
         "used": 998,
         "needed": 5,
         "resets_at": "2026-10-01T00:00:00Z",
+        "next_plan": {"name": "Starter", "monthly_price_cents": 1900,
+                      "monthly_credits": 20000, "max_concurrent_requests": 3},
+        "upgrade_url": "https://urlpipe.dev/app/billing/plans",
     }
     error = raised(make_client(), server, 429, body)
     assert type(error) is urlpipe.QuotaExceededError
@@ -123,6 +126,20 @@ def test_429_quota_exceeded(make_client: Any, server: StubServer) -> None:
         1000, 998, 5, "2026-10-01T00:00:00Z"
     )
     assert error.code == "quota_exceeded"
+    assert error.next_plan == {"name": "Starter", "monthly_price_cents": 1900,
+                               "monthly_credits": 20000, "max_concurrent_requests": 3}
+    assert error.upgrade_url == "https://urlpipe.dev/app/billing/plans"
+
+
+@pytest.mark.parametrize("extra", [{}, {"next_plan": None, "upgrade_url": None}])
+def test_429_quota_exceeded_without_an_upgrade(
+    make_client: Any, server: StubServer, extra: Dict[str, Any]
+) -> None:
+    body = {"error": "quota_exceeded", "limit": 1000, "used": 1000, "needed": 1, **extra}
+    error = raised(make_client(), server, 429, body)
+    assert type(error) is urlpipe.QuotaExceededError
+    assert error.next_plan is None
+    assert error.upgrade_url is None
 
 
 def test_429_concurrency_limit(make_client: Any, server: StubServer) -> None:
@@ -131,6 +148,20 @@ def test_429_concurrency_limit(make_client: Any, server: StubServer) -> None:
     error = raised(make_client(max_retries=0), server, 429, body)
     assert type(error) is urlpipe.ConcurrencyLimitError
     assert (error.limit, error.running) == (3, 3)
+    assert error.next_plan is None
+    assert error.upgrade_url is None
+
+
+def test_429_concurrency_limit_with_an_upgrade(make_client: Any, server: StubServer) -> None:
+    next_plan = {"name": "Pro", "monthly_price_cents": 4900, "monthly_credits": 100000,
+                 "max_concurrent_requests": 10}
+    body = {"error": "concurrency_limit", "message": "3 already running.", "limit": 3,
+            "running": 3, "next_plan": next_plan,
+            "upgrade_url": "https://urlpipe.dev/app/billing/plans"}
+    error = raised(make_client(max_retries=0), server, 429, body)
+    assert type(error) is urlpipe.ConcurrencyLimitError
+    assert error.next_plan == next_plan
+    assert error.upgrade_url == "https://urlpipe.dev/app/billing/plans"
 
 
 def test_429_rate_limited(make_client: Any, server: StubServer) -> None:
